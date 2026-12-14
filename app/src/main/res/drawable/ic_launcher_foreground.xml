@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- All content constrained within 66dp safe zone (Radius 33 at Center 54,54) -->
+    <group>
+
+        <!-- Shadow under Crest Shield -->
+        <path
+            android:pathData="M 54,26 C 68,26 77,30 79,35 C 79,56 71,74 54,83 C 37,74 29,56 29,35 C 31,30 40,26 54,26 Z"
+            android:fillColor="#40000000"
+            android:translateY="2" />
+
+        <!-- 1. Outer Crest Shield (Warm Vibrant Amber/Orange) -->
+        <path
+            android:pathData="M 54,25 C 68,25 77,29 79,34 C 79,55 71,73 54,82 C 37,73 29,55 29,34 C 31,29 40,25 54,25 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="29"
+                    android:startY="25"
+                    android:endX="79"
+                    android:endY="82">
+                    <item android:offset="0.0" android:color="#FFFFB74D" />
+                    <item android:offset="0.35" android:color="#FFFF8800" />
+                    <item android:offset="1.0" android:color="#FFE65100" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Outer Shield Gold Rim -->
+        <path
+            android:pathData="M 54,27 C 66,27 75,30 77,35 C 77,53 69,70 54,78 C 39,70 31,53 31,35 C 33,30 42,27 54,27 Z"
+            android:strokeColor="#FFE082"
+            android:strokeWidth="1.2"
+            android:fillColor="#00000000" />
+
+        <!-- 2. Inner Shield Background (Deep Indigo/Navy) -->
+        <path
+            android:pathData="M 54,29 C 65,29 73,32 75,36 C 75,53 68,69 54,76 C 40,69 33,53 33,36 C 35,32 43,29 54,29 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="54"
+                    android:startY="29"
+                    android:endX="54"
+                    android:endY="76">
+                    <item android:offset="0.0" android:color="#FF1E1B4B" />
+                    <item android:offset="0.6" android:color="#FF0F172A" />
+                    <item android:offset="1.0" android:color="#FF0B0F19" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- 3. Graduation Cap / Mortarboard (Education / School Emblem) -->
+        <!-- Cap Diamond Top -->
+        <path
+            android:pathData="M 54,32 L 68,37 L 54,42 L 40,37 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="40"
+                    android:startY="32"
+                    android:endX="68"
+                    android:endY="42">
+                    <item android:offset="0.0" android:color="#FFFFE082" />
+                    <item android:offset="1.0" android:color="#FFFFB300" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Cap Skullcap Base -->
+        <path
+            android:pathData="M 45,39.5 L 45,43 C 45,45.5 51,46.8 54,46.8 C 57,46.8 63,45.5 63,43 L 63,39.5 C 60,41 57,41.5 54,41.5 C 51,41.5 48,41 45,39.5 Z"
+            android:fillColor="#FFFF8F00" />
+        <!-- Cap Tassel -->
+        <path
+            android:pathData="M 68,37 L 70,43.5 L 70,45.5"
+            android:strokeColor="#FFFFD54F"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M 70,45.5 A 1,1 0 1,1 69.99,45.5 Z"
+            android:fillColor="#FFFFD54F" />
+
+        <!-- 4. Open Book / Directory Emblem -->
+        <!-- Book Pages -->
+        <path
+            android:pathData="M 54,47.5 C 48,45.5 42,46.5 38,48 L 38,58 C 42,56.5 48,55.5 54,57.5 C 60,55.5 66,56.5 70,58 L 70,48 C 66,46.5 60,45.5 54,47.5 Z"
+            android:fillColor="#1AFFFFFF"
+            android:strokeColor="#FFB0BEC5"
+            android:strokeWidth="1" />
+        <path
+            android:pathData="M 54,47.5 L 54,57.5"
+            android:strokeColor="#FFB0BEC5"
+            android:strokeWidth="1" />
+
+        <!-- 5. Phone Handset (Caller ID Core Emblem) -->
+        <!-- Phone Receiver body in Crisp White & Gold Gradient -->
+        <path
+            android:pathData="M 43,51 C 41.5,52.5 41.5,55 43,56.5 L 45.5,59 C 46.5,60 48.5,60.5 50,59 L 51,58 C 52,59 53.8,60.8 55.5,62.5 C 57.2,64.2 59,66 60,67 L 59,68 C 57.5,69.5 58,71.5 59,72.5 L 61.5,75 C 63,76.5 65.5,76.5 67,75 L 70,72 C 72,70 71.5,67 69,64.5 C 66,61.5 61.5,57 57,52.5 C 54.5,50 51.5,49.5 49.5,51.5 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="43"
+                    android:startY="50"
+                    android:endX="70"
+                    android:endY="75">
+                    <item android:offset="0.0" android:color="#FFFFFFFF" />
+                    <item android:offset="0.6" android:color="#FFFFECB3" />
+                    <item android:offset="1.0" android:color="#FFFFC107" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Phone Earpiece / Mouthpiece Accents -->
+        <path
+            android:pathData="M 44.5,52.5 A 1.5,1.5 0 1,1 44.49,52.5 Z"
+            android:fillColor="#FFFF8800" />
+        <path
+            android:pathData="M 68.5,73.5 A 1.5,1.5 0 1,1 68.49,73.5 Z"
+            android:fillColor="#FFFF8800" />
+
+        <!-- 6. Call Signal Arcs (Top Right radiating from Handset) -->
+        <path
+            android:pathData="M 63,51 A 7,7 0 0,1 70,58"
+            android:strokeColor="#FFFF8800"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M 66,47 A 12,12 0 0,1 75,56"
+            android:strokeColor="#FFFFB74D"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M 69,43 A 17,17 0 0,1 80,54"
+            android:strokeColor="#FFFFE082"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000" />
+
+    </group>
+</vector>

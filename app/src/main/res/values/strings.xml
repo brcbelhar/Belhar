@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Belhar</string>
+    <string name="edit_teacher_title">Edit Staff</string>
+    <string name="add_teacher_title">Add Staff</string>
+    <string name="add_staff_title">Add Staff</string>
+    <string name="edit_staff_title">Edit Staff</string>
+    <string name="label_name">Name</string>
+    <string name="label_mobile">Mobile</string>
+    <string name="label_school">School</string>
+    <string name="label_udise">UDISE</string>
+    <string name="label_class">Level</string>
+    <string name="label_head_of_school">HOS</string>
+    <string name="label_save">Save</string>
+    <string name="option_primary">Primary</string>
+    <string name="option_middle">Middle</string>
+    <string name="option_high">High</string>
+    <string name="option_private">Private</string>
+    <string name="option_yes">YES</string>
+    <string name="option_no">NO</string>
+</resources>
