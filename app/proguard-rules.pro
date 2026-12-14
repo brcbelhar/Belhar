@@ -1,7 +1,5 @@
-# Add project specific ProGuard rules here.
-
-# Keep your data classes that are used for JSON or Room
--keep class com.nikhil.belhar.Teacher { *; }
+# Keep your data classes that are used for JSON, Retrofit, or Room
+-keep class com.nikhil.belhar.** { *; }
 
 # Room rules
 -keepclassmembers class * extends androidx.room.RoomDatabase {
