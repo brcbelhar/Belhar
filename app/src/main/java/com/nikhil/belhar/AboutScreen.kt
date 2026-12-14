@@ -188,10 +188,26 @@ fun AboutScreen(
             val totalGovtInCharge = primaryInCharge + middleInCharge + highInCharge + otherInCharge
             val totalGovtHeadInCharge = totalGovtFullHead + totalGovtInCharge
 
-            val govtTeacherSheetCount = allTeachers.count { !it.teacherClass.equals("Private", ignoreCase = true) }
-            val privateTeacherSheetCount = allTeachers.count { it.teacherClass.equals("Private", ignoreCase = true) }
-            val totalTeachersById = allTeachers
-                .filter { !it.teacherClass.equals("Private", ignoreCase = true) && it.id.isNotBlank() && !it.id.equals("id", ignoreCase = true) }
+            val govtTeacherUniqueIds = allTeachers
+                .filter { !it.teacherClass.startsWith("!Teacher", ignoreCase = true) && !it.teacherClass.equals("Private", ignoreCase = true) && it.id.isNotBlank() && !it.id.equals("id", ignoreCase = true) }
+                .map { it.id }
+                .distinct()
+                .size
+
+            val nonTeacherUniqueIds = allTeachers
+                .filter { it.teacherClass.startsWith("!Teacher", ignoreCase = true) && it.id.isNotBlank() && !it.id.equals("id", ignoreCase = true) }
+                .map { it.id }
+                .distinct()
+                .size
+
+            val privateTeacherUniqueIds = allTeachers
+                .filter { it.teacherClass.equals("Private", ignoreCase = true) && it.id.isNotBlank() && !it.id.equals("id", ignoreCase = true) }
+                .map { it.id }
+                .distinct()
+                .size
+
+            val totalUniqueTeacherIds = allTeachers
+                .filter { it.id.isNotBlank() && !it.id.equals("id", ignoreCase = true) }
                 .map { it.id }
                 .distinct()
                 .size
@@ -214,9 +230,10 @@ fun AboutScreen(
                 totalGovtFullHead = totalGovtFullHead,
                 totalGovtInCharge = totalGovtInCharge,
                 totalGovtHeadInCharge = totalGovtHeadInCharge,
-                govtTeacherSheet = govtTeacherSheetCount,
-                privateTeacherSheet = privateTeacherSheetCount,
-                totalTeacherById = totalTeachersById
+                govtTeacherUniqueIds = govtTeacherUniqueIds,
+                nonTeacherUniqueIds = nonTeacherUniqueIds,
+                privateTeacherUniqueIds = privateTeacherUniqueIds,
+                totalUniqueTeacherIds = totalUniqueTeacherIds
             )
         }
     }
@@ -457,9 +474,17 @@ fun AboutScreen(
                         InfoRow(label = "Total Govt Head / In-Charge Combined", value = "${stats.totalGovtHeadInCharge}", isBoldValue = true)
                     }
 
-                    // 5. Teacher Sheet Statistics Card
-                    SectionCard(title = "Teacher Sheet Statistics", icon = Icons.Default.Code) {
-                        InfoRow(label = "Total Teachers", value = "${stats.totalTeacherById}", isBoldValue = true)
+                    // 5. Staff & Teacher Statistics Card (Unique IDs)
+                    SectionCard(title = "Staff & Teacher Statistics (Unique IDs)", icon = Icons.Default.Code) {
+                        InfoRow(label = "Government Teachers (Unique IDs)", value = "${stats.govtTeacherUniqueIds}", isBoldValue = true)
+                        if (stats.nonTeacherUniqueIds > 0) {
+                            InfoRow(label = "Non-Teacher Staff (Unique IDs)", value = "${stats.nonTeacherUniqueIds}")
+                        }
+                        if (stats.privateTeacherUniqueIds > 0) {
+                            InfoRow(label = "Private School Teachers (Unique IDs)", value = "${stats.privateTeacherUniqueIds}")
+                        }
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        InfoRow(label = "Total Unique Teacher IDs", value = "${stats.totalUniqueTeacherIds}", isBoldValue = true)
                     }
 
                     // 6. Security Code Management Card (Verify & Update)
@@ -598,9 +623,10 @@ private data class AboutStats(
     val totalGovtFullHead: Int,
     val totalGovtInCharge: Int,
     val totalGovtHeadInCharge: Int,
-    val govtTeacherSheet: Int,
-    val privateTeacherSheet: Int,
-    val totalTeacherById: Int
+    val govtTeacherUniqueIds: Int,
+    val nonTeacherUniqueIds: Int,
+    val privateTeacherUniqueIds: Int,
+    val totalUniqueTeacherIds: Int
 )
 
 @Composable
