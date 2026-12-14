@@ -539,7 +539,15 @@ class TeacherRepository(
             return@withContext AppUpdateStatus.Idle
         }
         return@withContext try {
-            val config = gitHubVersionService.fetchVersionConfig()
+            val config = try {
+                gitHubVersionService.fetchVersionConfigMaster()
+            } catch (e: Exception) {
+                try {
+                    gitHubVersionService.fetchVersionConfigMain()
+                } catch (e2: Exception) {
+                    throw e
+                }
+            }
             val latestCode = config.latestVersionCode
             val minCode = config.minVersionCode
             val isForce = config.forceUpdate || (installedVersionCode < minCode)
@@ -568,7 +576,13 @@ class TeacherRepository(
             }
         } catch (e: Exception) {
             logError("TeacherRepository", "GitHub version check failed: ${e.message}", e)
-            AppUpdateStatus.Error(e.message ?: "Failed to check for updates")
+            val msg = e.message ?: ""
+            val userMsg = if (msg.contains("404", ignoreCase = true)) {
+                "Repository file not found on GitHub. (Ensure version.json is pushed to GitHub & Repository is Public)"
+            } else {
+                msg
+            }
+            AppUpdateStatus.Error(userMsg)
         }
     }
 }

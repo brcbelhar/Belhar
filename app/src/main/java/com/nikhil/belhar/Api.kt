@@ -201,7 +201,10 @@ object Api {
 
 interface GitHubVersionService {
     @GET("brcbelhar/Belhar/master/update/version.json")
-    suspend fun fetchVersionConfig(): GitHubVersionConfig
+    suspend fun fetchVersionConfigMaster(): GitHubVersionConfig
+
+    @GET("brcbelhar/Belhar/main/update/version.json")
+    suspend fun fetchVersionConfigMain(): GitHubVersionConfig
 }
 
 object GitHubApi {

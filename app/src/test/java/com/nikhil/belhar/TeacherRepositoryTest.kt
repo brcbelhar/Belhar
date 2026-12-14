@@ -507,7 +507,7 @@ class TeacherRepositoryTest {
             minVersionCode = 2,
             forceUpdate = true
         )
-        coEvery { gitHubVersionService.fetchVersionConfig() } returns config
+        coEvery { gitHubVersionService.fetchVersionConfigMaster() } returns config
 
         // When
         val status = repository.checkAppUpdate(installedVersionCode = 1)
@@ -528,7 +528,7 @@ class TeacherRepositoryTest {
             minVersionCode = 1,
             forceUpdate = false
         )
-        coEvery { gitHubVersionService.fetchVersionConfig() } returns config
+        coEvery { gitHubVersionService.fetchVersionConfigMaster() } returns config
 
         // When
         val status = repository.checkAppUpdate(installedVersionCode = 1)
@@ -546,7 +546,7 @@ class TeacherRepositoryTest {
             minVersionCode = 1,
             forceUpdate = false
         )
-        coEvery { gitHubVersionService.fetchVersionConfig() } returns config
+        coEvery { gitHubVersionService.fetchVersionConfigMaster() } returns config
 
         // When
         val status = repository.checkAppUpdate(installedVersionCode = 2)
