@@ -110,7 +110,7 @@ tasks.register("publishUpdate") {
           "latest_version_name": "$vName",
           "min_version_code": $vCode,
           "force_update": true,
-          "apk_url": "https://raw.githubusercontent.com/brcbelhar/Belhar/main/update/app-release.apk",
+          "apk_url": "https://raw.githubusercontent.com/brcbelhar/Belhar/master/update/app-release.apk",
           "update_title": "Mandatory App Update Required",
           "update_message": "A required update (v$vName) for Belhar App is available. Please update to continue using the application.",
           "release_notes": "• Performance and stability improvements\n• Bug fixes"

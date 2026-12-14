@@ -549,7 +549,7 @@ class TeacherRepository(
                 latestVersionName = config.latestVersionName,
                 minRequiredVersionCode = minCode,
                 forceUpdate = isForce,
-                apkUrl = config.apkUrl.ifEmpty { "https://raw.githubusercontent.com/brcbelhar/Belhar/main/update/app-release.apk" },
+                apkUrl = config.apkUrl.ifEmpty { "https://raw.githubusercontent.com/brcbelhar/Belhar/master/update/app-release.apk" },
                 updateTitle = config.updateTitle ?: if (isForce) "Mandatory App Update Required" else "New App Update Available",
                 updateMessage = config.updateMessage ?: if (isForce) "A required update (v${config.latestVersionName}) is available. Please update to continue using Belhar." else "A new version (v${config.latestVersionName}) of Belhar is available. Would you like to update now?",
                 releaseNotes = config.releaseNotes ?: ""
