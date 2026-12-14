@@ -37,6 +37,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -274,6 +275,10 @@ fun AboutScreen(
 
                     // 2. App Version & Updates Card
                     val appUpdateStatus by viewModel.appUpdateStatus.collectAsStateWithLifecycle()
+                    val downloadProgress by viewModel.downloadProgress.collectAsStateWithLifecycle()
+                    val isDownloading by viewModel.isDownloading.collectAsStateWithLifecycle()
+                    val downloadError by viewModel.downloadError.collectAsStateWithLifecycle()
+
                     SectionCard(title = "App Version & Updates", icon = Icons.Default.SystemUpdate) {
                         InfoRow(
                             label = "Installed App Version",
@@ -283,13 +288,14 @@ fun AboutScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        when (val status = appUpdateStatus) {
+                        val updateInfoToDownload = when (val status = appUpdateStatus) {
                             is AppUpdateStatus.Checking -> {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Checking for updates...", style = MaterialTheme.typography.bodyMedium)
+                                    Text("Checking for updates from GitHub...", style = MaterialTheme.typography.bodyMedium)
                                 }
+                                null
                             }
                             is AppUpdateStatus.UpToDate -> {
                                 Text(
@@ -298,21 +304,24 @@ fun AboutScreen(
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                null
                             }
                             is AppUpdateStatus.Error -> {
                                 Text(
-                                    "Check status: ${status.message}",
+                                    "Status: ${status.message}",
                                     color = MaterialTheme.colorScheme.error,
                                     style = MaterialTheme.typography.bodySmall
                                 )
+                                null
                             }
                             is AppUpdateStatus.OptionalUpdateAvailable -> {
                                 Text(
-                                    "Update Available: v${status.info.latestVersionName}",
+                                    "New Version Available: v${status.info.latestVersionName}",
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                status.info
                             }
                             is AppUpdateStatus.ForceUpdateRequired -> {
                                 Text(
@@ -321,15 +330,59 @@ fun AboutScreen(
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
+                                status.info
                             }
-                            else -> {}
+                            else -> null
+                        }
+
+                        if (isDownloading) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            LinearProgressIndicator(
+                                progress = { downloadProgress / 100f },
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Downloading update from GitHub... $downloadProgress%",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            downloadError?.let { err ->
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "Download Error: $err",
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
 
+                        if (updateInfoToDownload != null && !isDownloading) {
+                            Button(
+                                onClick = {
+                                    if (!AppUpdateDownloader.canInstallApks(context)) {
+                                        AppUpdateDownloader.openInstallPermissionSettings(context)
+                                    } else {
+                                        viewModel.startApkDownload(context, updateInfoToDownload.apkUrl)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(if (!AppUpdateDownloader.canInstallApks(context)) "Allow Installation & Download Update" else "Download & Install v${updateInfoToDownload.latestVersionName}")
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                        }
+
                         OutlinedButton(
                             onClick = { viewModel.checkForUpdates(isManualCheck = true) },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !isDownloading
                         ) {
                             Text("Check for Updates")
                         }
