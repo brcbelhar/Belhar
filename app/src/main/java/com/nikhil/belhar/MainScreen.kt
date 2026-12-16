@@ -121,12 +121,14 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), navController: NavControl
     val selectedIds by viewModel.selectedTeacherIds.collectAsStateWithLifecycle()
     val taggedUdises by viewModel.taggedUdises.collectAsStateWithLifecycle()
     val clustersMap by viewModel.clustersMap.collectAsStateWithLifecycle()
+    val schools by viewModel.schools.collectAsStateWithLifecycle()
     
     var showMenu by remember { mutableStateOf(false) }
     var menuSubPage by remember { mutableStateOf(MenuSubPage.MAIN) }
     val showAboutDialog = remember { mutableStateOf(false) }
     val showSecurityDialog = remember { mutableStateOf(false) }
     val teacherToDelete = remember { mutableStateOf<Teacher?>(null) }
+    val teacherForInfo = remember { mutableStateOf<Teacher?>(null) }
     val context = LocalContext.current
     var teacherToCall by remember { mutableStateOf<Teacher?>(null) }
 
@@ -163,6 +165,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), navController: NavControl
     val onEdit = remember(navController) { { id: String -> navController.navigate(EditScreenRoute.getRouteForEdit(id)) } }
     val onDelete = remember { { teacher: Teacher -> teacherToDelete.value = teacher } }
     val onPin = remember(viewModel) { { teacher: Teacher -> viewModel.togglePin(teacher) } }
+    val onInfo = remember { { teacher: Teacher -> teacherForInfo.value = teacher } }
     val onCall = remember(viewModel) {
         { teacher: Teacher ->
             teacherToCall = teacher
@@ -401,6 +404,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), navController: NavControl
                             onPin = onPin,
                             onCall = onCall,
                             onWhatsApp = onWhatsApp,
+                            onInfo = onInfo,
                             onUdiseClick = onUdiseClick
                         )
                     } else if (uiState !is TeacherListUiState.Loading) {
@@ -444,6 +448,19 @@ fun MainScreen(viewModel: MainViewModel = viewModel(), navController: NavControl
                 TextButton(onClick = { teacherToDelete.value = null }) {
                     Text("Cancel", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
+            }
+        )
+    }
+
+    if (teacherForInfo.value != null) {
+        TeacherInfoDialog(
+            teacher = teacherForInfo.value!!,
+            schools = schools,
+            clustersMap = clustersMap,
+            onDismiss = { teacherForInfo.value = null },
+            onUdiseClick = { code ->
+                teacherForInfo.value = null
+                viewModel.onUdiseClicked(code)
             }
         )
     }
@@ -526,6 +543,7 @@ fun TeacherList(
     onPin: (Teacher) -> Unit,
     onCall: (Teacher) -> Unit,
     onWhatsApp: (Teacher) -> Unit,
+    onInfo: (Teacher) -> Unit,
     onUdiseClick: (String) -> Unit
 ) {
     LazyColumn(
@@ -547,6 +565,7 @@ fun TeacherList(
                     onPin = { onPin(item.teacher) },
                     onCall = { onCall(item.teacher) },
                     onWhatsApp = { onWhatsApp(item.teacher) },
+                    onInfo = { onInfo(item.teacher) },
                     onUdiseClick = onUdiseClick
                 )
             }
@@ -666,6 +685,7 @@ fun TeacherListItem(
     onPin: () -> Unit,
     onCall: () -> Unit,
     onWhatsApp: () -> Unit,
+    onInfo: () -> Unit,
     onUdiseClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -737,6 +757,7 @@ fun TeacherListItem(
                     Box {
                         IconButton(onClick = { showMenu = true }, modifier = Modifier.size(28.dp)) { Icon(Icons.Default.MoreVert, null) }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            DropdownMenuItem(text = { Text("Info") }, onClick = { onInfo(); showMenu = false }, leadingIcon = { Icon(Icons.Default.Info, null) })
                             DropdownMenuItem(text = { Text("Edit") }, onClick = { onEdit(); showMenu = false }, enabled = NetworkUtils.isNetworkAvailable(context), leadingIcon = { Icon(Icons.Default.Edit, null) })
                             DropdownMenuItem(text = { Text("Delete") }, onClick = { onDelete(); showMenu = false }, enabled = NetworkUtils.isNetworkAvailable(context), leadingIcon = { Icon(Icons.Default.Delete, null) })
                             DropdownMenuItem(text = { Text("Share") }, onClick = {
@@ -821,5 +842,123 @@ fun TeacherListItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun TeacherInfoDialog(
+    teacher: Teacher,
+    schools: List<School>,
+    clustersMap: Map<String, Cluster>,
+    onDismiss: () -> Unit,
+    onUdiseClick: (String) -> Unit
+) {
+    val cleanUdise = Api.formatId(teacher.udise)
+    val school = schools.find { Api.formatId(it.udise) == cleanUdise || it.udise == teacher.udise }
+    val cluster = clustersMap[cleanUdise] ?: clustersMap[teacher.udise]
+
+    val crcName = when {
+        cluster?.clusterName?.isNotEmpty() == true -> cluster.clusterName
+        school?.clusterName?.isNotEmpty() == true -> school.clusterName
+        else -> "N/A"
+    }
+
+    val crcCode = when {
+        cluster?.clusterCode?.isNotEmpty() == true -> cluster.clusterCode
+        school?.clusterCode?.isNotEmpty() == true -> school.clusterCode
+        else -> "N/A"
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text("Teacher Details", fontWeight = FontWeight.Bold)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                InfoDetailRow(label = "ID", value = teacher.id)
+                InfoDetailRow(label = "Name", value = teacher.name.uppercase(Locale.getDefault()), isBold = true)
+                InfoDetailRow(label = "Mobile", value = teacher.mobile.toString())
+                InfoDetailRow(label = "Teacher Type", value = teacher.teacherClass)
+                InfoDetailRow(label = "School", value = teacher.schoolName)
+                
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = "UDISE:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (teacher.udise.isEmpty()) "N/A" else teacher.udise,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (teacher.udise.isEmpty()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                        textDecoration = if (teacher.udise.isEmpty()) TextDecoration.None else TextDecoration.Underline,
+                        modifier = if (teacher.udise.isEmpty()) Modifier else Modifier.clickable {
+                            onDismiss()
+                            onUdiseClick(teacher.udise)
+                        }
+                    )
+                }
+
+                InfoDetailRow(label = "CRC", value = crcName)
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = "CRC Code:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = crcCode,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (crcCode == "N/A" || crcCode.isEmpty()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                        textDecoration = if (crcCode == "N/A" || crcCode.isEmpty()) TextDecoration.None else TextDecoration.Underline,
+                        modifier = if (crcCode == "N/A" || crcCode.isEmpty()) Modifier else Modifier.clickable {
+                            onDismiss()
+                            onUdiseClick(crcCode)
+                        }
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    )
+}
+
+@Composable
+private fun InfoDetailRow(label: String, value: String, isBold: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "$label:",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = value.ifEmpty { "N/A" },
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f, fill = false)
+        )
     }
 }
