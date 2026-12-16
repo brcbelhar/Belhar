@@ -1,6 +1,14 @@
 package com.nikhil.belhar
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,13 +23,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
@@ -55,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +111,10 @@ fun AboutScreen(
     var isCodeVisible by remember { mutableStateOf(false) }
     var isVerifying by remember { mutableStateOf(false) }
     var verificationStatus by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var expandedSectionTitle by remember { mutableStateOf<String?>("App Version & Updates") }
+    val toggleSection = { title: String ->
+        expandedSectionTitle = if (expandedSectionTitle == title) null else title
+    }
 
     // Auto-reload data from Google Sheets when About Screen opens
     LaunchedEffect(Unit) {
@@ -284,7 +301,12 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // 1. Developer Details Card
-                    SectionCard(title = "Developer Details", icon = Icons.Default.Person) {
+                    SectionCard(
+                        title = "Developer Details",
+                        icon = Icons.Default.Person,
+                        isExpanded = expandedSectionTitle == "Developer Details",
+                        onToggle = { toggleSection("Developer Details") }
+                    ) {
                         InfoRow(label = "Developer Name", value = "NIKHIL SAURAV", isBoldValue = true)
                         InfoRow(label = "Designation / Role", value = "ICT Co-ordinator in BRC Belhar")
                         InfoRow(label = "App Name", value = "Belhar Teacher & School Info System")
@@ -296,7 +318,12 @@ fun AboutScreen(
                     val isDownloading by viewModel.isDownloading.collectAsStateWithLifecycle()
                     val downloadError by viewModel.downloadError.collectAsStateWithLifecycle()
 
-                    SectionCard(title = "App Version & Updates", icon = Icons.Default.SystemUpdate) {
+                    SectionCard(
+                        title = "App Version & Updates",
+                        icon = Icons.Default.SystemUpdate,
+                        isExpanded = expandedSectionTitle == "App Version & Updates",
+                        onToggle = { toggleSection("App Version & Updates") }
+                    ) {
                         InfoRow(
                             label = "Installed App Version",
                             value = "v${viewModel.getInstalledVersionName()} (Build ${viewModel.getInstalledVersionCode()})",
@@ -405,8 +432,56 @@ fun AboutScreen(
                         }
                     }
 
-                    // 2. Government Schools Statistics Card
-                    SectionCard(title = "Government Schools Statistics", icon = Icons.Default.School) {
+                    // 3. Card Color Information Card
+                    SectionCard(
+                        title = "Card Color Information",
+                        icon = Icons.Default.Palette,
+                        isExpanded = expandedSectionTitle == "Card Color Information",
+                        onToggle = { toggleSection("Card Color Information") }
+                    ) {
+                        Text(
+                            text = "Staff list cards are color-coded to highlight roles and status:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        ColorInfoRow(
+                            color = Color(0xFFA5D6A7),
+                            title = "Light Green",
+                            description = "Govt Head / In-Charge Head tagged to CRC Cluster"
+                        )
+                        ColorInfoRow(
+                            color = Color(0xFFFFA500),
+                            title = "Orange",
+                            description = "Govt Head / In-Charge Head not tagged to CRC Cluster"
+                        )
+                        ColorInfoRow(
+                            color = Color(0xFFBBDEFB),
+                            title = "Light Blue",
+                            description = "Private School Head / In-Charge Head"
+                        )
+                        ColorInfoRow(
+                            color = Color(0xFFFFCDD2),
+                            title = "Light Red",
+                            description = "Non-Teacher Staff (!Teacher cards: Shiksha Sevak, Clerk, etc.)"
+                        )
+                        ColorInfoRow(
+                            color = MaterialTheme.colorScheme.surface,
+                            title = "Default (White / Surface)",
+                            description = "Regular Government and Private Teachers",
+                            showBorder = true
+                        )
+                    }
+
+                    // 4. Government Schools Statistics Card
+                    SectionCard(
+                        title = "Government Schools Statistics",
+                        icon = Icons.Default.School,
+                        isExpanded = expandedSectionTitle == "Government Schools Statistics",
+                        onToggle = { toggleSection("Government Schools Statistics") }
+                    ) {
                         InfoRow(label = "Primary Government Schools", value = "${stats.primaryGovt}")
                         InfoRow(label = "Middle Government Schools", value = "${stats.middleGovt}")
                         InfoRow(label = "High Government Schools", value = "${stats.highGovt}")
@@ -417,13 +492,23 @@ fun AboutScreen(
                         InfoRow(label = "Total Government Schools", value = "${stats.totalGovt}", isBoldValue = true)
                     }
 
-                    // 3. Private Schools Statistics Card
-                    SectionCard(title = "Private Schools Statistics", icon = Icons.Default.School) {
+                    // 5. Private Schools Statistics Card
+                    SectionCard(
+                        title = "Private Schools Statistics",
+                        icon = Icons.Default.School,
+                        isExpanded = expandedSectionTitle == "Private Schools Statistics",
+                        onToggle = { toggleSection("Private Schools Statistics") }
+                    ) {
                         InfoRow(label = "Total Private Schools", value = "${stats.totalPrivate}", isBoldValue = true)
                     }
 
-                    // 4. Head & In-Charge Statistics Card (Government Schools)
-                    SectionCard(title = "Head & In-Charge Statistics (Govt)", icon = Icons.Default.SupervisorAccount) {
+                    // 6. Head & In-Charge Statistics Card (Government Schools)
+                    SectionCard(
+                        title = "Head & In-Charge Statistics (Govt)",
+                        icon = Icons.Default.SupervisorAccount,
+                        isExpanded = expandedSectionTitle == "Head & In-Charge Statistics (Govt)",
+                        onToggle = { toggleSection("Head & In-Charge Statistics (Govt)") }
+                    ) {
                         Text(
                             text = "Primary Government Schools:",
                             style = MaterialTheme.typography.labelLarge,
@@ -474,8 +559,13 @@ fun AboutScreen(
                         InfoRow(label = "Total Govt Head / In-Charge Combined", value = "${stats.totalGovtHeadInCharge}", isBoldValue = true)
                     }
 
-                    // 5. Staff & Teacher Statistics Card (Unique IDs)
-                    SectionCard(title = "Staff & Teacher Statistics (Unique IDs)", icon = Icons.Default.Code) {
+                    // 7. Staff & Teacher Statistics Card (Unique IDs)
+                    SectionCard(
+                        title = "Staff & Teacher Statistics (Unique IDs)",
+                        icon = Icons.Default.Code,
+                        isExpanded = expandedSectionTitle == "Staff & Teacher Statistics (Unique IDs)",
+                        onToggle = { toggleSection("Staff & Teacher Statistics (Unique IDs)") }
+                    ) {
                         InfoRow(label = "Government Teachers (Unique IDs)", value = "${stats.govtTeacherUniqueIds}", isBoldValue = true)
                         if (stats.nonTeacherUniqueIds > 0) {
                             InfoRow(label = "Non-Teacher Staff (Unique IDs)", value = "${stats.nonTeacherUniqueIds}")
@@ -487,8 +577,13 @@ fun AboutScreen(
                         InfoRow(label = "Total Unique Teacher IDs", value = "${stats.totalUniqueTeacherIds}", isBoldValue = true)
                     }
 
-                    // 6. Security Code Management Card (Verify & Update)
-                    SectionCard(title = "Security Code Configuration", icon = Icons.Default.Lock) {
+                    // 8. Security Code Management Card (Verify & Update)
+                    SectionCard(
+                        title = "Security Code Configuration",
+                        icon = Icons.Default.Lock,
+                        isExpanded = expandedSectionTitle == "Security Code Configuration",
+                        onToggle = { toggleSection("Security Code Configuration") }
+                    ) {
                         Text(
                             text = "Enter the security code required for server updates:",
                             style = MaterialTheme.typography.bodySmall,
@@ -646,33 +741,58 @@ private data class AboutStats(
 private fun SectionCard(
     title: String,
     icon: ImageVector,
+    isExpanded: Boolean = true,
+    onToggle: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onToggle() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 12.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = onToggle) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = if (isExpanded) "Collapse section" else "Expand section",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
-            content()
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    content()
+                }
+            }
         }
     }
 }
@@ -701,5 +821,45 @@ private fun InfoRow(
             fontWeight = if (isBoldValue) FontWeight.Bold else FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface
         )
+    }
+}
+
+@Composable
+private fun ColorInfoRow(
+    color: Color,
+    title: String,
+    description: String,
+    showBorder: Boolean = false
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .background(color, shape = RoundedCornerShape(6.dp))
+                .then(
+                    if (showBorder) {
+                        Modifier.border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                    } else Modifier
+                )
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

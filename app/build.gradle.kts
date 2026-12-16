@@ -13,8 +13,8 @@ android {
         applicationId = "com.nikhil.belhar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "3.7"
+        versionCode = 8
+        versionName = "3.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
