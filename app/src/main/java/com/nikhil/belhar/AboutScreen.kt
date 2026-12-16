@@ -551,6 +551,9 @@ fun AboutScreen(
                                     verificationStatus = null
                                     viewModel.verifySecurityCode(securityCodeInput) { success, msg ->
                                         isVerifying = false
+                                        if (success) {
+                                            securityCodeInput = securityCodeInput.trim()
+                                        }
                                         verificationStatus = Pair(success, msg)
                                     }
                                 },
@@ -581,8 +584,18 @@ fun AboutScreen(
 
                             Button(
                                 onClick = {
-                                    viewModel.saveSecurityCode(securityCodeInput)
-                                    Toast.makeText(context, "Security code updated successfully!", Toast.LENGTH_SHORT).show()
+                                    isVerifying = true
+                                    verificationStatus = null
+                                    viewModel.verifySecurityCode(securityCodeInput) { success, msg ->
+                                        isVerifying = false
+                                        if (success) {
+                                            securityCodeInput = securityCodeInput.trim()
+                                            verificationStatus = Pair(true, "Security code updated successfully!")
+                                            Toast.makeText(context, "Security code updated successfully!", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            verificationStatus = Pair(false, msg)
+                                        }
+                                    }
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()

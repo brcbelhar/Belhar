@@ -1,6 +1,9 @@
 package com.nikhil.belhar
 
 import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,12 +21,23 @@ import org.junit.Test
 class MainViewModelTest {
 
     private val application = mockk<Application>(relaxed = true)
+    private val sharedPrefs = mockk<SharedPreferences>(relaxed = true)
+    private val editor = mockk<SharedPreferences.Editor>(relaxed = true)
+    private var storedSecurityCode = ""
     private lateinit var viewModel: MainViewModel
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        storedSecurityCode = ""
+        every { application.getSharedPreferences("belhar_prefs", Context.MODE_PRIVATE) } returns sharedPrefs
+        every { sharedPrefs.edit() } returns editor
+        every { sharedPrefs.getString("security_code", any()) } answers { storedSecurityCode }
+        every { editor.putString("security_code", any()) } answers {
+            storedSecurityCode = secondArg()
+            editor
+        }
         viewModel = MainViewModel(application)
     }
 
@@ -345,5 +359,13 @@ class MainViewModelTest {
         viewModel.onShowHeadOnlyChanged(true)
         viewModel.onSearchQueryChanged("Belhar")
         assertEquals("Belhar", viewModel.searchQuery.value)
+    }
+
+    @Test
+    fun `saveSecurityCode trims whitespace from security code`() {
+        val codeWithSpaces = "  123456  "
+        viewModel.saveSecurityCode(codeWithSpaces)
+        // Check that saved code stored in repository is trimmed
+        assertEquals("123456", viewModel.getSecurityCode())
     }
 }

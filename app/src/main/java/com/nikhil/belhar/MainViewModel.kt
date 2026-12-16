@@ -782,17 +782,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveSecurityCode(code: String) {
-        sharedPrefs.edit { putString("security_code", code) }
-        repository.updateSecurityCode(code)
+        val cleanCode = code.trim()
+        sharedPrefs.edit { putString("security_code", cleanCode) }
+        repository.updateSecurityCode(cleanCode)
     }
 
     fun verifySecurityCode(code: String, onResult: (Boolean, String) -> Unit) {
+        val cleanCode = code.trim()
         viewModelScope.launch {
-            val result = repository.verifySecurityCode(code)
+            val result = repository.verifySecurityCode(cleanCode)
             result.fold(
                 onSuccess = { isValid ->
                     if (isValid) {
-                        onResult(true, "Security code verified successfully!")
+                        saveSecurityCode(cleanCode)
+                        onResult(true, "Security code verified and saved successfully!")
                     } else {
                         onResult(false, "Invalid security code!")
                     }

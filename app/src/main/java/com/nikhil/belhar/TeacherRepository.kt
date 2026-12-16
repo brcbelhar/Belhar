@@ -23,10 +23,10 @@ class TeacherRepository(
     private var apiService: BelharApiService = Api.service,
     private val gitHubVersionService: GitHubVersionService = GitHubApi.service
 ) {
-    private var securityCode: String = context.getSharedPreferences("belhar_prefs", Context.MODE_PRIVATE).getString("security_code", "") ?: ""
+    private var securityCode: String = context.getSharedPreferences("belhar_prefs", Context.MODE_PRIVATE).getString("security_code", "")?.trim() ?: ""
 
     fun updateSecurityCode(code: String) {
-        securityCode = code
+        securityCode = code.trim()
     }
 
     private fun logError(tag: String, msg: String, tr: Throwable? = null) {

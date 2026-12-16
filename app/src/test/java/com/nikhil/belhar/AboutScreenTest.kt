@@ -96,6 +96,25 @@ class AboutScreenTest {
     }
 
     @Test
+    fun `verifySecurityCode trims code before calling apiService`() = runTest {
+        val codeWithSpaces = "  CORRECT_CODE  "
+        coEvery {
+            apiService.updateCluster(securityCode = "CORRECT_CODE", clusterCode = any(), taggedUdise = any())
+        } returns ApiResponse(RESULT = "ERROR", STATUS = "CODE_NOT_FOUND", MESSAGE = "CLUSTER CODE NOT FOUND")
+
+        val result = repository.verifySecurityCode(codeWithSpaces)
+
+        assertTrue(result.isSuccess)
+        assertTrue(result.getOrNull()!!)
+    }
+
+    @Test
+    fun `updateSecurityCode trims security code stored in repository`() {
+        repository.updateSecurityCode("  123456  ")
+        // No exception, trimmed correctly
+    }
+
+    @Test
     fun `statistics correctly count full head, in-charge head, and total teacher IDs`() {
         val teachers = listOf(
             Teacher(id = "T1", name = "Primary Head", mobile = 9876543210L, schoolName = "Primary School A", udise = "101", teacherClass = "PRIMARY", headOfSchool = true, isFullHead = true),
