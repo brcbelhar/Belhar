@@ -869,6 +869,38 @@ fun TeacherInfoDialog(
         else -> "N/A"
     }
 
+    val tClass = teacher.teacherClass
+    val staffType = when {
+        tClass.startsWith("!Teacher", ignoreCase = true) || tClass.contains("!Teacher", ignoreCase = true) -> {
+            if (tClass.contains("clerk", ignoreCase = true)) "Clerk" else "Shiksha Sevak"
+        }
+        teacher.isFullHead -> "Head"
+        teacher.headOfSchool -> "Incharge Head"
+        else -> "Teacher"
+    }
+
+    val isPrivate = tClass.equals("Private", ignoreCase = true) || school?.schoolType?.equals("Private", ignoreCase = true) == true
+    val schoolType = if (isPrivate) {
+        "Private"
+    } else {
+        val rawType = when {
+            school?.schoolType?.isNotEmpty() == true -> school.schoolType
+            tClass.startsWith("!Teacher", ignoreCase = true) -> {
+                val clean = tClass.removePrefix("!Teacher:").removePrefix("!Teacher").trim()
+                clean.split(":").firstOrNull { it.isNotBlank() } ?: "Primary"
+            }
+            else -> tClass
+        }.trim().lowercase()
+
+        val level = when {
+            rawType.contains("primary") || rawType.contains("p.s") || rawType.contains("ps") || rawType.contains("1-5") -> "Primary"
+            rawType.contains("middle") || rawType.contains("m.s") || rawType.contains("ms") || rawType.contains("6-8") -> "Middle"
+            rawType.contains("high") || rawType.contains("h.s") || rawType.contains("hs") || rawType.contains("9-10") || rawType.contains("10-12") -> "High"
+            else -> rawType.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+        }
+        "Government ($level)"
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -886,7 +918,8 @@ fun TeacherInfoDialog(
                 InfoDetailRow(label = "ID", value = teacher.id)
                 InfoDetailRow(label = "Name", value = teacher.name.uppercase(Locale.getDefault()), isBold = true)
                 InfoDetailRow(label = "Mobile", value = teacher.mobile.toString())
-                InfoDetailRow(label = "Teacher Type", value = teacher.teacherClass)
+                InfoDetailRow(label = "Staff Type", value = staffType)
+                InfoDetailRow(label = "School Type", value = schoolType)
                 InfoDetailRow(label = "School", value = teacher.schoolName)
                 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
